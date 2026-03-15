@@ -5,6 +5,7 @@ plugins:
   - serverless-offline
 
 custom:
+  tableName: ${self:service}-telemetry-${sls:stage}
   serverless-dynamodb:
     stages:
       - dev
@@ -41,7 +42,7 @@ functions:
   ingestTelemetry:
     handler: src/handlers/ingestTelemetry.handler
     environment:
-      TELEMETRY_TABLE_NAME: !Ref TelemetryTable
+      TELEMETRY_TABLE_NAME: ${self:custom.tableName}
     events:
       - httpApi:
           path: /telemetry
@@ -52,7 +53,7 @@ resources:
     TelemetryTable:
       Type: AWS::DynamoDB::Table
       Properties:
-        TableName: ${self:service}-telemetry-${sls:stage}
+        TableName: ${self:custom.tableName}
         BillingMode: PAY_PER_REQUEST
         AttributeDefinitions:
           - AttributeName: droneId

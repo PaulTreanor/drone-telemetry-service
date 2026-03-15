@@ -2,7 +2,7 @@ import { readdir, readFile } from 'fs/promises';
 import { join } from 'path';
 
 const API_URL = 'http://localhost:3000/telemetry';
-const EVENTS_DIR = new URL('../events', import.meta.url).pathname;
+const EVENTS_DIR = new URL('./events', import.meta.url).pathname;
 
 const files = await readdir(EVENTS_DIR);
 
