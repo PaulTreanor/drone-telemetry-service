@@ -1,0 +1,15 @@
+{
+  "body": {
+    "droneId": "drone-002",
+    "timestamp": "2024-03-15T11:45:00Z",
+    "eventType": "DELIVERY_COMPLETE",
+    "location": {
+      "lat": 54.6012,
+      "lng": -5.9250
+    },
+    "telemetryData": {
+      "orderId": "ORD-12345",
+      "deliveryTime": 1823
+    }
+  }
+}

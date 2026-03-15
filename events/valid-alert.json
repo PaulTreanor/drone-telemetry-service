@@ -1,0 +1,15 @@
+{
+  "body": {
+    "droneId": "drone-003",
+    "timestamp": "2024-03-15T12:00:00Z",
+    "eventType": "ALERT",
+    "location": {
+      "lat": 54.5890,
+      "lng": -5.9400
+    },
+    "telemetryData": {
+      "alertType": "LOW_BATTERY",
+      "batteryLevel": 15
+    }
+  }
+}

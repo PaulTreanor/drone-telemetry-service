@@ -1,0 +1,16 @@
+{
+  "body": {
+    "droneId": "drone-001",
+    "timestamp": "2024-03-15T10:30:00Z",
+    "eventType": "POSITION_UPDATE",
+    "location": {
+      "lat": 54.5973,
+      "lng": -5.9301
+    },
+    "telemetryData": {
+      "altitude": 120,
+      "speed": 45,
+      "batteryLevel": 78
+    }
+  }
+}

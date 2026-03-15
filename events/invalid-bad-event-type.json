@@ -1,0 +1,12 @@
+{
+  "body": {
+    "droneId": "drone-006",
+    "timestamp": "2024-03-15T10:30:00Z",
+    "eventType": "INVALID_EVENT",
+    "location": {
+      "lat": 54.5973,
+      "lng": -5.9301
+    },
+    "telemetryData": {}
+  }
+}
