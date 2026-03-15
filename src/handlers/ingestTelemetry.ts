@@ -6,7 +6,14 @@ import { TelemetryRepository } from '../repositories/telemetryRepository';
 
 const isOffline = process.env.IS_OFFLINE === 'true';
 const dynamoClient = new DynamoDBClient(
-  isOffline ? { endpoint: 'http://localhost:8000' } : {}
+  isOffline ?
+    {
+      endpoint: 'http://localhost:8000',
+      // region and credentials account for incase a developer doesn't have AWS credentials setup at all on test machine
+      region: 'localhost',
+      credentials: { accessKeyId: 'LOCAL', secretAccessKey: 'LOCAL' },
+    }
+    : {}
 );
 const docClient = DynamoDBDocumentClient.from(dynamoClient);
 const repository = new TelemetryRepository(docClient);

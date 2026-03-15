@@ -2,7 +2,7 @@
 This service handles ingesting telemetry from drones into a database. 
 
 # Decisions
-Used serverless framework to provision infrastructure. It also makes things like staging environments and running lambdas locally quite easy. 
+Used serverless framework to provision infrastructure. It also makes things like staging environments and running lambdas locally quite easy. There is some licencing concerns with Serverless Framework compared to CDK or STS but since Serverless Framework was mentioned as a preferred option on the take home assignment specification it is definitely a reasonable choice. 
 
 TypeScript natural option for lambda as it's typed, well supported in the AWS ecosystem, and code models easily map to frontend services. 
 
@@ -35,7 +35,7 @@ I used AI quite a bit for this. I am quite familiar with the Serverless Framewor
 
 ## Setup
 
-Requirements: Node 22 or newer, and docker.
+Requirements: Node 22 or newer, serverless framework account, and docker.
 
 ### Install dependencies 
 
@@ -48,6 +48,7 @@ npm install
 Run API:
 ```bash
 # Ensure docker is running
+# You will need to be logged into the serverless framework CLI
 npx serverless offline start
 ```
 
