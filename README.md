@@ -10,8 +10,11 @@ mock json event data
 data shape - document this
 vitest - standard
 separate validator file - easier to test 
-
-
+error responses in validator should be accumulative
+minimum iam permissions
+docker to run dynamodb localy
+dynamdb - why
+dynamdodb partitions and sort keys and GIS
 
 ## Todo 
 - [x] Set up a tidy package.json
@@ -23,13 +26,14 @@ separate validator file - easier to test
 - [ ] Make validation code really nice
 - [ ] Refactor all existing code 
 - [x] Write some solid tests for it all
-- [ ] Integrate this with simple DB 
+- [x] Integrate this with simple DB 
 - [ ] Document useful API endpoints considering DB
 
 
 ## Setup
 
 Requirements - node 22 - can I use 24
+docker
 
 ```bash
 npm install
@@ -39,6 +43,7 @@ npm install
 
 Invoke a function locally:
 ```bash
+npx serverless offline start
 npx serverless invoke local -f ingestTelemetry
 
 # with mock data
@@ -54,7 +59,8 @@ npx serverless invoke local -f ingestTelemetry --path events/valid-position.json
 npx serverless deploy
 
 ### Testing 
-
+node scripts/test-api.mjs
+npm run test
 ```
 
 ## Endpoints

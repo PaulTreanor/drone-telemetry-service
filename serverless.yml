@@ -1,10 +1,33 @@
 service: drone-telemetry
 
+plugins:
+  - serverless-dynamodb
+  - serverless-offline
+
+custom:
+  serverless-dynamodb:
+    stages:
+      - dev
+    start:
+      port: 8000
+      docker: true
+      migrate: true
+
 provider:
   name: aws
   runtime: nodejs22.x
   region: eu-west-1
   stage: ${opt:stage, 'dev'}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:Query
+          Resource:
+            - !GetAtt TelemetryTable.Arn
+            - !Sub "${TelemetryTable.Arn}/index/*"
 
 build:
   esbuild:
@@ -17,7 +40,38 @@ build:
 functions:
   ingestTelemetry:
     handler: src/handlers/ingestTelemetry.handler
+    environment:
+      TELEMETRY_TABLE_NAME: !Ref TelemetryTable
     events:
       - httpApi:
           path: /telemetry
           method: post
+
+resources:
+  Resources:
+    TelemetryTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-telemetry-${sls:stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: droneId
+            AttributeType: S
+          - AttributeName: timestamp
+            AttributeType: S
+          - AttributeName: eventType
+            AttributeType: S
+        KeySchema:
+          - AttributeName: droneId
+            KeyType: HASH
+          - AttributeName: timestamp
+            KeyType: RANGE
+        GlobalSecondaryIndexes:
+          - IndexName: eventType-timestamp-index
+            KeySchema:
+              - AttributeName: eventType
+                KeyType: HASH
+              - AttributeName: timestamp
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
