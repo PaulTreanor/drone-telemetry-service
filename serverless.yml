@@ -2,7 +2,7 @@ service: drone-telemetry
 
 provider:
   name: aws
-  runtime: nodejs20.x
+  runtime: nodejs22.x
   region: eu-west-1
   stage: ${opt:stage, 'dev'}
 
@@ -11,13 +11,13 @@ build:
     bundle: true
     minify: false
     sourcemap: true
-    target: node20
+    target: node22
     platform: node
 
 functions:
-  hello:
-    handler: src/handlers/hello.handler
+  ingestTelemetry:
+    handler: src/handlers/ingestTelemetry.handler
     events:
       - httpApi:
-          path: /hello
-          method: get
+          path: /telemetry
+          method: post
