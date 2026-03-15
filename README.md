@@ -1,39 +1,43 @@
 # Drone Telemetry Service
+This service handles ingesting telemetry from drones into a database. 
 
+# Decisions
+Used serverless framework to provision infrastructure. It also makes things like staging environments and running lambdas locally quite easy. 
 
-# Decision ideas
-Serverless framework
-staging envs 
-typescript ingestion types
-AI was useful for testing edge cases and creating mock events
-mock json event data
-data shape - document this
-vitest - standard
-separate validator file - easier to test 
-error responses in validator should be accumulative
-minimum iam permissions
-docker to run dynamodb localy
-dynamdb - why
-dynamdodb partitions and sort keys and GIS
+TypeScript natural option for lambda as it's typed, well supported in the AWS ecosystem, and code models easily map to frontend services. 
 
-## Todo 
-- [x] Set up a tidy package.json
-- [x] Set up basic lambda api
-- [x] Add lambda API details to readme 
-- [x] Get solid mocks working for very simple ingestion code
-- [ ] Document JSON API
-- [x] Integrate simple validator with API
-- [ ] Make validation code really nice
-- [ ] Refactor all existing code 
-- [x] Write some solid tests for it all
-- [x] Integrate this with simple DB 
-- [ ] Document useful API endpoints considering DB
+Mock JSON events are in the `events` directory to help with testing. AI is helpful for exploring edge cases here and writing the events.
 
+Testing using Vitest as it's fast and modern TS standard for testing. Core validation business logic is in separate file for easier testing. 
+
+DynamoDB integrated with a telemetryStore.ts file to make code more modular and testable (easier mocking and even swapping out DB)
+
+DynamoDB chosen as it integrates very naturally with the serverless aws stack and scales naturally with Lambda. The table uses `droneId` as the partition key for efficient per-drone queries, and `timestamp` as the sort key to enable time-range queries on a drone's history. A Global Secondary Index on `eventType` + `timestamp` allows querying all events of a specific type (e.g. all alerts) across the fleet.
+
+Minimum IAM permissions granted to limit security attack surface area.
+
+Docker used to run dynamodb locally for easy testing.
+
+# Not included
+
+For itegration tests I would use Supertest to test the full request/response cycle against the local server, verifying HTTP status codes, response bodies, and DynamoDB writes. 
+
+In production, this could use a staging environment with nightly regression tests run against it.
+
+PostgreSQL could be a better fit than DynamoDB particularly for something like dashboard widgets and queries but DynamoDB's serverless scaling are ideal for high-volume write ingestion. Analytics could be offloaded to a data warehouse if needed.
+
+There's a good bit more that could be included if it was required by a production system: rate limiting, maybe allowing drones to batch many updates every few minutes to save battery life, authentication.
+
+For monitoring there should definitely be more structured logging in here on every request to make filtering and tracing easier in Datadog or CloudWatch. For alerting, I'd set up CloudWatch alarms for validation error rates spiking. 
+
+# AI usage
+I used AI quite a bit for this. I am quite familiar with the Serverless Framework, TS, and DynamoDB but it was useful for writing code faster and identifying edge cases in testing. All code has ultimately been reviewed and signed off by me and largely rewritten in some cases.
 
 ## Setup
 
-Requirements - node 22 - can I use 24
-docker
+Requirements: Node 22 or newer, and docker.
+
+### Install dependencies 
 
 ```bash
 npm install
@@ -41,26 +45,30 @@ npm install
 
 ### Local Development
 
-Invoke a function locally:
+Run API:
 ```bash
+# Ensure docker is running
 npx serverless offline start
-npx serverless invoke local -f ingestTelemetry
-
-# with mock data
-npx serverless invoke local -f ingestTelemetry --path events/valid-position.json
-
 ```
 
+Test events API:
+
+```bash
+# This script simulates a drone pinging service with requests
+node test-api.js
+```
+
+Run tests:
+
+```bash
+npm run test
+```
 
 
 ### Deploy
 
 ```bash
 npx serverless deploy
-
-### Testing 
-node scripts/test-api.mjs
-npm run test
 ```
 
 ## Endpoints
@@ -74,7 +82,7 @@ Ingests telemetry data from drones.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `droneId` | string | Yes | Unique identifier for the drone |
-| `timestamp` | string | Yes | ISO 8601 timestamp |
+| `timestamp` | string | Yes | Timestamp |
 | `eventType` | string | Yes | One of: `POSITION_UPDATE`, `DELIVERY_COMPLETE`, `DELIVERY_FAILED`, `STATUS_CHANGE`, `ALERT` |
 | `location` | object | Yes | GPS coordinates |
 | `location.lat` | number | Yes | Latitude |
@@ -97,14 +105,5 @@ Ingests telemetry data from drones.
     "speed": 45,
     "batteryLevel": 78
   }
-}
-```
-
-**Response:**
-
-```json
-{
-  "message": "Hello from drone telemetry service!",
-  "timestamp": "2024-03-15T10:30:00.000Z"
 }
 ```
